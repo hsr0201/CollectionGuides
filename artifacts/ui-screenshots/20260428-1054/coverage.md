@@ -12,7 +12,7 @@
 | 页面 | default | empty | has-data | popover-open / modal-open | dropdown-open | toggle-on/off | checkbox-checked/unchecked | form-invalid/form-valid | submit-disabled/enabled | success/error |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 包车预订确认页新样式 | 已覆盖 | N/A | 已覆盖 | N/A | 部分（仅激活态） | N/A | N/A（只读展示） | N/A | N/A | N/A |
-| 包车预订确认页向导控制态 | 已覆盖 | 已覆盖（常用向导空态） | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A |
+| 包车预订确认页向导空值态 | 已覆盖 | 已覆盖（常用向导空态） | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A |
 | 常用向导库 | 已覆盖 | N/A | 已覆盖 | N/A | 部分（仅激活态） | N/A | N/A | N/A | N/A | N/A |
 | 向导响应中选向导页 | 已覆盖 | N/A | 已覆盖 | N/A（未出现确认弹层） | N/A | N/A | N/A | N/A | N/A | N/A |
 

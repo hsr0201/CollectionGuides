@@ -121,17 +121,17 @@
           <div class="price-list">
             <div class="price-item">
               <span class="price-label">预估费用总额</span>
-              <span class="price-value">¥4576</span>
+              <span class="price-value">{{ estimateTotalDisplay }}</span>
             </div>
             <div class="price-divider"></div>
             <div class="price-item">
               <span class="price-label">预估用车金额</span>
-              <span class="price-value">¥4576</span>
+              <span class="price-value">{{ estimateTotalDisplay }}</span>
             </div>
             <div class="price-sub-item">
               <div class="sub-item-detail">
                 <span class="sub-name">舒适7座</span>
-                <span class="sub-price">预估 ¥4576</span>
+                <span class="sub-price">预估 {{ estimateTotalDisplay }}</span>
               </div>
               <div class="sub-item-date">04/30-05/02 | 含保险 · 中文司机</div>
             </div>
@@ -142,14 +142,15 @@
             <div class="price-divider"></div>
             <div class="price-item total">
               <span class="price-label">合计</span>
-              <span class="price-value total-price">¥4576</span>
+              <span class="price-value total-price">{{ estimateTotalDisplay }}</span>
             </div>
           </div>
         </div>
 
-        <div class="card control-card">
-          <h3 class="card-title">常用向导优先报价</h3>
-          <p class="card-subtitle">当前暂无可直接选择的常用向导，请先前往常用向导库维护</p>
+        <div class="card priority-submit-merged-card">
+          <h3 class="card-title">发单</h3>
+
+          <p class="guide-block-label">常用向导优先报价</p>
 
           <div class="empty-select-state">
             <div class="empty-icon">👥</div>
@@ -157,12 +158,18 @@
             <div class="empty-text">去常用向导库添加向导后，这里会自动出现可选向导列表。</div>
             <button class="primary-outline-btn" @click="goFavorites">去常用向导库</button>
           </div>
-        </div>
 
-        <div class="card submit-card">
-          <h3 class="card-title">发单</h3>
-          <div class="agreement">我已阅读并同意《退改规则说明》与《费用包含说明》</div>
-          <button class="submit-btn">预付发单</button>
+          <div class="merged-submit-section">
+            <div class="agreement">
+              <label class="checkbox-label-merge">
+                <input type="checkbox" class="checkbox-merge" checked />
+                <span>我已阅读并同意《退改规则说明》与《费用包含说明》</span>
+              </label>
+            </div>
+            <button class="submit-btn" type="button">
+              预付发单<span class="submit-btn-amount">{{ estimateTotalDisplay }}</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -171,7 +178,13 @@
 
 <script>
 export default {
-  name: 'BookingConfirmPageGuideControlState',
+  name: 'BookingConfirmPageGuideEmptyState',
+  data() {
+    return {
+      // 与本页费用明细一致的预估合计，用于预付按钮旁展示（演示占位）
+      estimateTotalDisplay: '¥4576'
+    }
+  },
   methods: {
     goFavorites() {
       this.$emit('go-favorites')
@@ -300,6 +313,19 @@ export default {
 .sub-price { font-size: 13px; color: #999; }
 .sub-item-date { font-size: 12px; color: #999; }
 
+.guide-block-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #333;
+  margin-top: 4px;
+  margin-bottom: 4px;
+}
+.merged-submit-section {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #f0f0f0;
+}
+
 .empty-select-state { border: 1px dashed #d9d9d9; border-radius: 10px; padding: 16px; text-align: center; background: #fafafa; }
 .empty-icon { font-size: 28px; margin-bottom: 8px; }
 .empty-title { font-size: 14px; color: #333; font-weight: 600; margin-bottom: 6px; }
@@ -307,7 +333,23 @@ export default {
 .primary-outline-btn { border: 1px solid #722ed1; color: #722ed1; background: #fff; border-radius: 8px; padding: 8px 12px; cursor: pointer; font-size: 13px; }
 .primary-outline-btn:hover { background: #722ed1; color: #fff; }
 
-.agreement { background: #fafafa; border: 1px solid #f0f0f0; border-radius: 8px; font-size: 12px; color: #666; padding: 10px 12px; margin-bottom: 12px; }
-.submit-btn { width: 100%; padding: 12px; border: 0; border-radius: 8px; background: linear-gradient(135deg, #722ed1 0%, #531dab 100%); color: #fff; cursor: pointer; }
+.agreement { background: #fafafa; border: 1px solid #f0f0f0; border-radius: 8px; font-size: 12px; color: #666; padding: 10px 12px; margin-bottom: 0; }
+.checkbox-label-merge {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  cursor: pointer;
+  margin: 0;
+}
+.checkbox-merge {
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+.submit-btn { width: 100%; padding: 12px; border: 0; border-radius: 8px; background: linear-gradient(135deg, #722ed1 0%, #531dab 100%); color: #fff; cursor: pointer; margin-top: 12px; }
+.submit-btn-amount {
+  margin-left: 8px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.95;
+}
 </style>
 

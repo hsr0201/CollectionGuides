@@ -160,17 +160,17 @@
           <div class="price-list">
             <div class="price-item">
               <span class="price-label">预估费用总额</span>
-              <span class="price-value">¥4576</span>
+              <span class="price-value">{{ estimateTotalDisplay }}</span>
             </div>
             <div class="price-divider"></div>
             <div class="price-item">
               <span class="price-label">预估用车金额</span>
-              <span class="price-value">¥4576</span>
+              <span class="price-value">{{ estimateTotalDisplay }}</span>
             </div>
             <div class="price-sub-item">
               <div class="sub-item-detail">
                 <span class="sub-name">舒适7座</span>
-                <span class="sub-price">预估 ¥4576</span>
+                <span class="sub-price">预估 {{ estimateTotalDisplay }}</span>
               </div>
               <div class="sub-item-date">04/30-05/02 | 含保险 · 中文司机</div>
             </div>
@@ -181,7 +181,7 @@
             <div class="price-divider"></div>
             <div class="price-item total">
               <span class="price-label">合计</span>
-              <span class="price-value total-price">¥4576</span>
+              <span class="price-value total-price">{{ estimateTotalDisplay }}</span>
             </div>
           </div>
         </div>
@@ -249,7 +249,9 @@
               </span>
             </label>
           </div>
-          <button class="submit-btn">预付发单</button>
+          <button class="submit-btn" type="button">
+            预付发单<span class="submit-btn-amount">{{ estimateTotalDisplay }}</span>
+          </button>
 
           <div class="promotion-inline">
             <span class="promotion-icon">💎</span>
@@ -264,40 +266,42 @@
     <div v-if="showGuideHelp" class="help-modal" @click.self="showGuideHelp = false">
       <div class="help-modal-content">
         <div class="help-modal-header">
-          <h3 class="help-modal-title">📋 常用向导优先报价说明</h3>
+          <h3 class="help-modal-title">📋 常用向导优先报价</h3>
           <button class="help-modal-close" @click="showGuideHelp = false">×</button>
         </div>
         <div class="help-modal-body">
-          <h4>什么是常用向导优先报价？</h4>
-          <p>开启后，您指定的常用向导将第一时间收到您的订单通知，在优先等待时间内优先为您报价。</p>
+          <h4>这是什么？</h4>
+          <p>
+            您已在<strong>常用向导库</strong>建好名单后，可在此勾选希望<strong>优先看到本单</strong>的向导。预付发单后，平台会在规则约定的<strong>等待期</strong>内，先向所选向导推送询价。<strong>向导是否接单、报价，全凭本人意愿</strong>；平台只负责通知与撮合触达，<strong>不保证</strong>对方必须报价或必须成交。
+          </p>
 
-          <h4>工作流程</h4>
+          <h4>怎么走？</h4>
           <div class="flow-step">
             <span class="flow-step-num">1</span>
-            <span class="flow-step-text">您提交订单，选择常用向导优先报价</span>
+            <span class="flow-step-text">打开发单页的优先报价选项，按「去选择向导」勾选（可选人数上限以页面为准）</span>
           </div>
           <div class="flow-step">
             <span class="flow-step-num">2</span>
-            <span class="flow-step-text">系统通知您选择的常用向导</span>
+            <span class="flow-step-text">预付发单成功后，在等待期内先把本单推给所选向导</span>
           </div>
           <div class="flow-step">
             <span class="flow-step-num">3</span>
-            <span class="flow-step-text">向导收到通知，优先为您报价</span>
+            <span class="flow-step-text">向导可看单，自行决定是否报价或联系您；一直不回应也不算违约</span>
           </div>
           <div class="flow-step">
             <span class="flow-step-num">4</span>
-            <span class="flow-step-text">您选择满意的向导，完成下单</span>
+            <span class="flow-step-text">在等待期内与您谈妥并完成选向导/锁单；超时或仍不满意，再按规则由系统继续撮合其他向导或走其他路径</span>
           </div>
 
-          <h4>注意事项</h4>
+          <h4>还请注意</h4>
           <ul>
-            <li>最多可选择5位常用向导进行优先报价</li>
-            <li>如果优先向导在等待时间内未报价，系统将自动转给其他向导</li>
-            <li>可在"常用向导库"中管理您的常用向导列表</li>
+            <li>可选人数与能否勾选，一律以本页及弹窗上的提示为准。</li>
+            <li>若在等待期内没有您认可的报价或未成交，本单会继续按规则开放给其他符合条件的服务方（含系统推荐等），具体以当期规则为准。</li>
+            <li>常用向导名单请在「常用向导库」里添加、修改。</li>
           </ul>
 
           <div class="help-tip">
-            💡 建议：将常用的、口碑好的向导添加到常用向导库，方便下次快速发单
+            💡 建议事先在「常用向导库」里固化合作向导，能少花时间反复比价；能不能最终成交，仍看双方是否与规则一致。
           </div>
         </div>
       </div>
@@ -310,6 +314,8 @@ export default {
   name: 'BookingConfirmPage',
   data() {
     return {
+      // 与本页费用明细一致的预估合计，用于预付按钮旁展示（演示占位）
+      estimateTotalDisplay: '¥4576',
       // 常用向导优先报价开关
       enablePriority: false,
       // 可选的常用向导列表
@@ -871,6 +877,12 @@ export default {
 
 .submit-btn:hover {
   opacity: 0.9;
+}
+
+.submit-btn-amount {
+  margin-left: 8px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.95;
 }
 
 /* 发单模块 */

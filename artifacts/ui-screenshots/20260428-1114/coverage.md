@@ -15,7 +15,7 @@
 | `form-valid` | 已补齐 | 新样式页 `form-valid` |
 | `submit-disabled/enabled` | 已补齐（disabled） | 新样式页 `form-invalid + submit-disabled` |
 | `success/error` | 已补齐 | 新样式页 `success`、`error` 调试提示 |
-| `empty/has-data` | 已补齐 | 控制态 empty、常用向导库 empty 与默认有数据 |
+| `empty/has-data` | 已补齐 | 向导空值态 empty、常用向导库 empty 与默认有数据 |
 | `popover-open` | 已补齐 | 新样式页说明浮层展开 |
 | `checkbox-checked/unchecked` | 已补齐 | 默认态 checked，`form-invalid...` 中 unchecked |
 
@@ -24,14 +24,14 @@
 1. `bookingNewStyle`
 2. `favorites`
 3. `guide`
-4. `bookingGuideControl`
+4. `bookingGuideEmpty`
 
 ## 每页可回放状态清单
 
 - `bookingNewStyle`: `default`, `modal-open`, `popover-open`, `dropdown-open`, `form-invalid`, `form-valid`, `submit-disabled`, `checkbox-unchecked`, `success`, `error`
 - `favorites`: `default`, `empty`, `dropdown-open`
 - `guide`: `default`, `modal-open`
-- `bookingGuideControl`: `empty`
+- `bookingGuideEmpty`: `empty`
 
 ## Query 回放示例
 

@@ -8,7 +8,7 @@
 | --- | --- | --- | --- | --- | --- |
 | 01 | 包车预订确认页新样式 | 默认态 | 浅色 | `01_包车预订确认页新样式__默认态__浅色__1920x1080.png` | `src/BookingConfirmPageNewStyle.vue` |
 | 01 | 包车预订确认页新样式 | 客户选择激活态 | 浅色 | `01_包车预订确认页新样式__客户选择激活态__浅色__1920x1080.png` | `src/BookingConfirmPageNewStyle.vue` |
-| 02 | 包车预订确认页向导控制态 | 默认态 | 浅色 | `02_包车预订确认页向导控制态__默认态__浅色__1920x1080.png` | `src/BookingConfirmPageGuideControlState.vue` |
+| 02 | 包车预订确认页向导空值态 | 默认态 | 浅色 | `02_包车预订确认页向导控制态__默认态__浅色__1920x1080.png` | `src/BookingConfirmPageGuideEmptyState.vue` |
 | 03 | 常用向导库 | 默认态 | 浅色 | `03_常用向导库__默认态__浅色__1920x1080.png` | `src/GuideLibraryRecommendPage.vue` |
 | 03 | 常用向导库 | 城市筛选激活态 | 浅色 | `03_常用向导库__城市筛选激活态__浅色__1920x1080.png` | `src/GuideLibraryRecommendPage.vue` |
 | 04 | 向导响应中选向导页 | 默认态 | 浅色 | `04_向导响应中选向导页__默认态__浅色__1920x1080.png` | `src/GuideSelectionPage.vue` |

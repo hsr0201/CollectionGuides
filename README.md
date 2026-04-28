@@ -46,7 +46,7 @@ npm run preview
 应用启动后可通过右上角导航切换页面（定义在 `src/App.vue`）：
 
 - `包车预订确认页（新样式）`：主流程入口，展示信息确认与费用区。
-- `包车预订确认页（向导控制态）`：无常用向导时的控制态与回流入口。
+- `包车预订确认页（向导空值态）`：无常用向导时的空值态与回流入口。
 - `常用向导库`：向导搜索、筛选、推荐收藏等维护能力。
 - `向导响应中-选向导`：展示报价进展状态并完成最终选择。
 
@@ -58,7 +58,7 @@ CollectionGuides/
 │  ├─ App.vue
 │  ├─ main.js
 │  ├─ BookingConfirmPageNewStyle.vue
-│  ├─ BookingConfirmPageGuideControlState.vue
+│  ├─ BookingConfirmPageGuideEmptyState.vue
 │  ├─ GuideLibraryRecommendPage.vue
 │  └─ GuideSelectionPage.vue
 ├─ docs/

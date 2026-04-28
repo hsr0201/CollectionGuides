@@ -161,17 +161,17 @@
           <div class="price-list">
             <div class="price-item">
               <span class="price-label">预估费用总额</span>
-              <span class="price-value">¥4576</span>
+              <span class="price-value">{{ estimateTotalDisplay }}</span>
             </div>
             <div class="price-divider"></div>
             <div class="price-item">
               <span class="price-label">预估用车金额</span>
-              <span class="price-value">¥4576</span>
+              <span class="price-value">{{ estimateTotalDisplay }}</span>
             </div>
             <div class="price-sub-item">
               <div class="sub-item-detail">
                 <span class="sub-name">舒适7座</span>
-                <span class="sub-price">预估 ¥4576</span>
+                <span class="sub-price">预估 {{ estimateTotalDisplay }}</span>
               </div>
               <div class="sub-item-date">04/30-05/02 | 含保险 · 中文司机</div>
             </div>
@@ -182,15 +182,15 @@
             <div class="price-divider"></div>
             <div class="price-item total">
               <span class="price-label">合计</span>
-              <span class="price-value total-price">¥4576</span>
+              <span class="price-value total-price">{{ estimateTotalDisplay }}</span>
             </div>
           </div>
         </div>
 
-        <!-- 常用向导优先报价（新样式：无 switch，直接展示可选向导预览） -->
+        <!-- 常用向导优先报价 + 发单（合一卡片） -->
         <div class="card priority-booking-card">
           <div class="priority-header">
-            <h3 class="card-title">常用向导优先报价</h3>
+            <h3 class="card-title">发单</h3>
             <div
               class="help-popover"
               @mouseenter="showGuideHelp = true"
@@ -209,16 +209,17 @@
               <div v-if="showGuideHelp" class="help-popover-panel" role="tooltip">
                 <div class="help-popover-title">常用向导优先报价</div>
                 <div class="help-popover-text">
-                  系统会优先通知您选择的常用向导，在优先等待时间内优先为您报价。
+                  先在<strong>常用向导库</strong>建好名单，再在此处勾选要向导<strong>优先看到本单</strong>。预付发单后，平台会在<strong>等待期</strong>内先通知所选向导；接单、报价均由向导自定，平台只撮合、<strong>不保证</strong>对方必须接单或报价。
                 </div>
                 <ul class="help-popover-list">
-                  <li>点击“去选择向导”打开弹窗勾选向导</li>
-                  <li>若超时未报价，系统将继续通知其他向导</li>
+                  <li>若等待期内没有满意报价或未成交，本单会继续按规则开放给其他符合条件的服务方（含系统派单等，以当期规则为准）。</li>
+                  <li>可选人数与操作以页面提示为准；点「去选择向导」在弹窗里勾选或修改。</li>
                 </ul>
               </div>
             </div>
           </div>
-          <p class="card-subtitle">以下向导可优先报价，点击“去选择向导”进行勾选</p>
+          <p class="guide-block-label">常用向导优先报价</p>
+          <p class="guide-block-hint">以下向导可优先报价，点击“去选择向导”进行勾选</p>
 
           <button class="guide-preview" type="button" @click="openSelectModal">
             <div class="guide-preview-list">
@@ -247,29 +248,29 @@
               <div class="footer-action">去选择向导 →</div>
             </div>
           </button>
-        </div>
 
-        <!-- 发单模块 -->
-        <div class="card submit-card">
-          <h3 class="card-title">发单</h3>
-          <div class="agreement">
-            <label class="checkbox-label">
-              <input type="checkbox" class="checkbox" :checked="isAgreementChecked" />
-              <span class="checkbox-text">
-                我已阅读并同意 <a href="#">《退改规则说明》</a> 和 <a href="#">《费用包含说明》</a>
-              </span>
-            </label>
-          </div>
-          <button class="submit-btn" :disabled="isSubmitDisabled">预付发单</button>
-          <div v-if="isDebugState('form-invalid')" class="debug-msg error">表单校验失败：请先补全必填字段（调试态）</div>
-          <div v-if="isDebugState('form-valid')" class="debug-msg success">表单校验通过（调试态）</div>
-          <div v-if="isDebugState('success')" class="debug-msg success">提交成功：已创建发单（调试态）</div>
-          <div v-if="isDebugState('error')" class="debug-msg error">提交失败：系统繁忙，请重试（调试态）</div>
+          <div class="merged-submit-section">
+            <div class="agreement">
+              <label class="checkbox-label">
+                <input type="checkbox" class="checkbox" :checked="isAgreementChecked" />
+                <span class="checkbox-text">
+                  我已阅读并同意 <a href="#">《退改规则说明》</a> 和 <a href="#">《费用包含说明》</a>
+                </span>
+              </label>
+            </div>
+            <button class="submit-btn" :disabled="isSubmitDisabled" type="button">
+              预付发单<span class="submit-btn-amount">{{ estimateTotalDisplay }}</span>
+            </button>
+            <div v-if="isDebugState('form-invalid')" class="debug-msg error">表单校验失败：请先补全必填字段（调试态）</div>
+            <div v-if="isDebugState('form-valid')" class="debug-msg success">表单校验通过（调试态）</div>
+            <div v-if="isDebugState('success')" class="debug-msg success">提交成功：已创建发单（调试态）</div>
+            <div v-if="isDebugState('error')" class="debug-msg error">提交失败：系统繁忙，请重试（调试态）</div>
 
-          <div class="promotion-inline">
-            <span class="promotion-icon">💎</span>
-            <span class="promotion-text">开通直采通，立享免预付发单</span>
-            <span class="promotion-arrow">→</span>
+            <div class="promotion-inline">
+              <span class="promotion-icon">💎</span>
+              <span class="promotion-text">开通直采通，立享免预付发单</span>
+              <span class="promotion-arrow">→</span>
+            </div>
           </div>
         </div>
       </div>
@@ -344,6 +345,8 @@ export default {
   },
   data() {
     return {
+      // 与本页费用明细一致的预估合计，用于预付按钮旁的金额展示（演示占位）
+      estimateTotalDisplay: '¥4576',
       showGuideHelp: false,
       showSelectGuides: false,
       maxSelectable: 6,
@@ -933,9 +936,30 @@ export default {
   color: #999;
 }
 
-/* 常用向导优先报价（新样式） */
+/* 常用向导优先报价 + 发单（合一卡片） */
 .priority-booking-card {
   border: 1px solid #e8e8e8;
+}
+
+.guide-block-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #333;
+  margin-top: 10px;
+  margin-bottom: 4px;
+}
+
+.guide-block-hint {
+  font-size: 12px;
+  color: #8c8c8c;
+  line-height: 1.5;
+  margin-bottom: 10px;
+}
+
+.merged-submit-section {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #f0f0f0;
 }
 
 .priority-header {
@@ -1215,6 +1239,12 @@ export default {
   opacity: 1;
 }
 
+.submit-btn-amount {
+  margin-left: 8px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.95;
+}
+
 .debug-msg {
   margin-top: 10px;
   padding: 8px 10px;
@@ -1232,11 +1262,6 @@ export default {
   color: #a8071a;
   background: #fff1f0;
   border: 1px solid #ffa39e;
-}
-
-.submit-card {
-  border: 1px solid #e8e8e8;
-  background: #fff;
 }
 
 .promotion-inline {
