@@ -39,7 +39,7 @@
 
 <script>
 import BookingConfirmPageNewStyle from './BookingConfirmPageNewStyle.vue'
-import BookingConfirmPageGuideControlState from './BookingConfirmPageGuideControlState.vue'
+import BookingConfirmPageGuideControlState from './BookingConfirmPageGuideEmptyState.vue'
 import MyFavoritesGuidePage from './GuideLibraryRecommendPage.vue'
 import GuideSelectionPage from './GuideSelectionPage.vue'
 
@@ -87,13 +87,17 @@ export default {
   box-sizing: border-box;
 }
 
+html,
 body {
   margin: 0;
   padding: 0;
+  width: 100%;
 }
 
 #app {
   min-height: 100vh;
+  width: 100%;
+  max-width: 100%;
 }
 
 .page-nav {

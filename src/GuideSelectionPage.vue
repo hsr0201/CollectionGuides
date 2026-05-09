@@ -133,81 +133,188 @@
             <p class="response-desc">建议再等待更多向导报价后选择，更容易选到满意方案</p>
           </div>
 
-          <!-- 4.2 常用向导优先报价状态 -->
-          <div class="priority-quote-card inline">
-            <div class="priority-quote-header">
-              <h3 class="card-title">常用向导报价进展</h3>
-            </div>
-
-            <div class="priority-guide-summary-line">
-              <div class="summary-segment" v-for="group in groupedPriorityGuides" :key="group.status">
-                <span class="priority-guide-status simple" :class="`status-${group.status}`">
-                  {{ group.label }}
-                </span>
-                <span class="summary-names">{{ group.guides.map(guide => guide.name).join('、') || '暂无' }}</span>
+            <!-- 常用向导报价进展：hover状态展示对应向导 -->
+            <section class="pq-panel" aria-labelledby="pq-heading">
+              <div class="pq-panel-head">
+                <h3 id="pq-heading" class="pq-title">常用向导报价进展</h3>
+                <span class="pq-update" role="status">{{ priorityQuote.lastUpdatedText }}</span>
               </div>
-            </div>
-          </div>
+
+              <div class="pq-stats-hover">
+                <div
+                  v-for="(stat, key) in priorityQuoteStatsHover"
+                  :key="key"
+                  class="pq-stat-hover"
+                  :class="`pq-stat-hover--${key}`"
+                  @mouseenter="hoveredStat = key"
+                  @mouseleave="hoveredStat = null"
+                >
+                  <span class="pq-stat-num">{{ stat.value }}</span>
+                  <span class="pq-stat-label">{{ stat.label }}</span>
+                  <!-- hover弹出的向导列表 -->
+                  <Transition name="fade">
+                    <div v-if="hoveredStat === key && stat.guides.length > 0" class="pq-stat-popover">
+                      <div
+                        v-for="guide in stat.guides"
+                        :key="guide.id"
+                        class="pq-stat-popover-row"
+                      >
+                        <img
+                          v-if="guide.avatar"
+                          :src="guide.avatar"
+                          :alt="`${guide.name}头像`"
+                          class="pq-guide-avatar"
+                        />
+                        <div v-else class="pq-guide-avatar pq-guide-avatar--text">{{ guide.name.slice(0, 1) }}</div>
+                        <span class="pq-guide-name">{{ guide.name }}</span>
+                      </div>
+                    </div>
+                  </Transition>
+                </div>
+              </div>
+            </section>
 
           <div class="available-guides">
-            <h4 class="section-title">当前有2个向导可选</h4>
-            <div class="guide-options">
-              <div class="guide-option">
-                <div class="guide-profile">
-                  <img src="https://i.pravatar.cc/120?img=22" alt="向导宋伟头像" class="guide-avatar" />
-                  <div class="guide-info">
-                    <div class="guide-name">宋伟 <span class="guide-tag">V3</span></div>
-                    <div class="guide-tags">
-                      <span class="tag">36条点评</span>
-                      <span class="tag">累计服务10次</span>
+            <h4 class="section-title">
+              {{
+                quotedGuidesForSelection.length > 0
+                  ? `当前有 ${quotedGuidesForSelection.length} 个向导可选`
+                  : '暂无可选报价的向导'
+              }}
+            </h4>
+            <div v-if="quotedGuidesForSelection.length > 0" class="guide-options">
+              <article
+                v-for="g in quotedGuidesForSelection"
+                :key="g.id"
+                class="guide-card"
+              >
+                <!-- 左侧约三成：向导形象竖版 -->
+                <div class="guide-card__photo">
+                  <img
+                    :src="g.avatar"
+                    :alt="`${g.name}形象照`"
+                    class="guide-card__photo-img"
+                  />
+                </div>
+                <div class="guide-card__main">
+                  <div class="guide-card__row-top">
+                    <div class="guide-card__col-info">
+                      <div class="guide-card__name-row">
+                        <h4 class="guide-card__name">{{ g.name }}</h4>
+                        <span class="guide-card__lvl" :class="{ 'guide-card__lvl--gold': g.level >= 4 }">
+                          <svg class="guide-card__lvl-diamond" viewBox="0 0 24 24" aria-hidden="true">
+                            <path fill="currentColor" d="M12 5l5 7-5 7-5-7 5-7z" />
+                          </svg>
+                          V{{ g.level }}
+                        </span>
+                      </div>
+                      <div class="guide-card__stats">
+                        <span class="guide-card__rating">{{ g.rating }}</span>
+                        <span class="guide-card__review-line">
+                          {{ g.reviewCount }}条点评 · 累计服务{{ g.serviceCount }}次
+                        </span>
+                      </div>
+                      <div class="guide-card__vehicle">
+                        <span class="guide-card__veh-label">车辆</span>
+                        <span class="guide-card__veh-text">{{ g.carName }}</span>
+                      </div>
                     </div>
-                    <div class="guide-car">
-                      <span class="car-icon">🚗</span>
-                      <span>奔驰舒适5座</span>
+                    <div v-if="g.vehicleGalleryThumb" class="guide-card__thumb-wrap">
+                      <img
+                        :src="g.vehicleGalleryThumb"
+                        alt="车辆图"
+                        class="guide-card__thumb-img"
+                      />
+                      <span
+                        v-if="g.vehicleGalleryExtra > 0"
+                        class="guide-card__thumb-more"
+                      >+{{ g.vehicleGalleryExtra }}</span>
                     </div>
                   </div>
-                </div>
-                <div class="guide-price">
-                  <div class="price-row">
-                    <span class="price-label">一口价</span>
-                    <span class="price-value">¥21000</span>
-                  </div>
-                  <div class="price-detail">含税/费合计 ¥21420</div>
-                </div>
-                <div class="guide-actions">
-                  <button class="btn-text">联系TA</button>
-                  <button class="btn-primary">选择TA</button>
-                </div>
-              </div>
 
-              <div class="guide-option">
-                <div class="guide-profile">
-                  <img src="https://i.pravatar.cc/120?img=24" alt="向导宋苍头像" class="guide-avatar" />
-                  <div class="guide-info">
-                    <div class="guide-name">宋苍 <span class="guide-tag super">V4</span></div>
-                    <div class="guide-tags">
-                      <span class="tag">54条点评</span>
-                      <span class="tag">累计服务8次</span>
+                  <div class="guide-card__row-bottom">
+                    <div class="guide-card__price-wrap">
+                      <div class="guide-card__price-cluster">
+                        <span v-if="g.showBestPriceTag" class="guide-card__tag-best">价格最优</span>
+                        <div class="guide-card__price-main">
+                          <span class="guide-card__price-prefix">{{ g.quoteLabel }}</span>
+                          <span class="guide-card__price-num">{{ formatGuideQuoteYuan(g) }}</span>
+                        </div>
+                        <div class="guide-card__price-sub">
+                          <span class="guide-card__price-sub-text">
+                            含税/费总价 {{ formatGuideTotalWithTax(g) }}
+                          </span>
+                          <div
+                            class="guide-card__fee-hit"
+                            @mouseenter="feePopoverGuideId = g.id"
+                            @mouseleave="feePopoverGuideId = null"
+                          >
+                            <button
+                              type="button"
+                              class="guide-card__fee-icon"
+                              aria-label="查看费用明细"
+                            >
+                              <!-- 信息图标（悬停展开明细） -->
+                              <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+                                <path
+                                  fill="currentColor"
+                                  d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"
+                                />
+                              </svg>
+                            </button>
+                            <div
+                              v-show="feePopoverGuideId === g.id"
+                              class="guide-card__fee-popover"
+                              role="tooltip"
+                            >
+                              <div class="guide-card__fee-pop-inner">
+                                <div class="guide-card__fee-pop-title">费用明细</div>
+                                <div class="guide-card__fee-pop-sum">
+                                  <span class="guide-card__fee-pop-sum-label">含税/费总价</span>
+                                  <span class="guide-card__fee-pop-sum-val">{{ formatGuideTotalWithTax(g) }}</span>
+                                </div>
+                                <!-- 平台加价构成说明（一行小字） -->
+                                <p class="guide-card__fee-pop-note">
+                                  <template v-if="bookingNeedInvoice">
+                                    总价与向导报价的差额包含<strong>平台发展基金</strong>（支撑平台建设与服务保障）；您在预订中已勾选开票，因此另含<strong>开票相关税/费</strong>。
+                                  </template>
+                                  <template v-else>
+                                    总价与向导报价的差额主要为<strong>平台发展基金</strong>；当前预订未勾选开票，明细中不含开票税/费。
+                                  </template>
+                                </p>
+                                <div class="guide-card__fee-pop-box">
+                                  <div class="guide-card__fee-pop-row">
+                                    <span>向导报价</span>
+                                    <span>{{ formatGuideQuoteYuan(g) }}</span>
+                                  </div>
+                                  <div class="guide-card__fee-pop-row">
+                                    <span>{{ bookingNeedInvoice ? '开票税/费' : '税/费' }}</span>
+                                    <span>{{ formatGuideTaxFeeYuan(g) }}</span>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
                     </div>
-                    <div class="guide-car">
-                      <span class="car-icon">🚗</span>
-                      <span>宝马豪华5座</span>
+                    <div class="guide-card__actions">
+                      <button type="button" class="guide-card__btn-contact">
+                        <svg class="guide-card__btn-ico" viewBox="0 0 24 24" aria-hidden="true">
+                          <path
+                            fill="currentColor"
+                            d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"
+                          />
+                        </svg>
+                        联系TA
+                      </button>
+                      <button type="button" class="guide-card__btn-select">选择TA</button>
                     </div>
                   </div>
                 </div>
-                <div class="guide-price">
-                  <div class="price-row">
-                    <span class="price-label">送机</span>
-                    <span class="price-value">¥18000</span>
-                  </div>
-                  <div class="price-detail">含税/费合计 ¥18360</div>
-                </div>
-                <div class="guide-actions">
-                  <button class="btn-text">联系TA</button>
-                  <button class="btn-primary">选择TA</button>
-                </div>
-              </div>
+              </article>
             </div>
+            <div v-else class="avail-guides-empty">报价未到或暂无向导接单，请稍候刷新。</div>
           </div>
         </div>
 
@@ -320,7 +427,13 @@
             <span class="fee-icon">📝</span>
             <span class="fee-text">费用包含说明</span>
           </div>
-          <div class="fee-item">
+          <div
+            class="fee-item fee-item--action"
+            role="button"
+            tabindex="0"
+            @click="showRefundDrawer = true"
+            @keydown.enter.prevent="showRefundDrawer = true"
+          >
             <span class="fee-icon">📋</span>
             <span class="fee-text">退改规则说明</span>
           </div>
@@ -353,12 +466,19 @@
         </div>
       </div>
     </div>
+
+    <RefundRulesDrawer v-model="showRefundDrawer" />
   </div>
 </template>
 
 <script>
+import RefundRulesDrawer from './RefundRulesDrawer.vue'
+
 export default {
   name: 'GuideSelectionPage',
+  components: {
+    RefundRulesDrawer
+  },
   props: {
     debugScreenshot: {
       type: Boolean,
@@ -372,32 +492,124 @@ export default {
   data() {
     return {
       showCancelConfirm: false,
+      showRefundDrawer: false,
+      /** 悬停哪位向导的费用说明气泡（含税/费拆行） */
+      feePopoverGuideId: null,
+      /** 与预订页一致：是否勾选开票（演示态，接口接入后可改为订单字段） */
+      bookingNeedInvoice: true,
+      /** 当前hover的状态类型 */
+      hoveredStat: null,
+      /**
+       * 常用向导进展与下方「可选向导」同源：人数、状态、报价卡均由此列表推导，避免前后不一致
+       */
       priorityQuote: {
-        remainingSeconds: 512,
-        stats: {
-          notified: 6,
-          read: 4,
-          quoting: 2
-        },
+        lastUpdatedText: '系统更新于 14:32',
         guides: [
-          { id: 1, name: '顾言', status: 'unread' },
-          { id: 2, name: '林嘉', status: 'read_pending' },
-          { id: 3, name: '赵海', status: 'read_pending' },
-          { id: 4, name: '宋伟', status: 'quoted' },
-          { id: 5, name: '宋苍', status: 'quoted' }
+          {
+            id: 1,
+            name: '顾言',
+            status: 'unread',
+            avatar: 'https://randomuser.me/api/portraits/men/68.jpg'
+          },
+          {
+            id: 2,
+            name: '林嘉',
+            status: 'read_pending',
+            avatar: 'https://randomuser.me/api/portraits/women/12.jpg'
+          },
+          {
+            id: 3,
+            name: '赵海',
+            status: 'read_pending',
+            avatar: 'https://randomuser.me/api/portraits/men/66.jpg'
+          },
+          {
+            id: 4,
+            name: '蔡庆昌',
+            status: 'quoted',
+            level: 2,
+            avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=640&fit=crop',
+            rating: '0.0',
+            reviewCount: 417,
+            serviceCount: 182,
+            carName: '丰田舒适7座',
+            vehicleGalleryThumb:
+              'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=120&h=120&fit=crop',
+            vehicleGalleryExtra: 4,
+            quoteYuan: 450,
+            quoteLabel: '一口价',
+            showBestPriceTag: true
+          },
+          {
+            id: 5,
+            name: '宋苍',
+            status: 'quoted',
+            level: 4,
+            avatar: 'https://randomuser.me/api/portraits/men/45.jpg',
+            rating: '4.9',
+            reviewCount: 54,
+            serviceCount: 8,
+            carName: '宝马豪华5座',
+            vehicleGalleryThumb:
+              'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=120&h=120&fit=crop',
+            vehicleGalleryExtra: 2,
+            quoteYuan: 18000,
+            quoteLabel: '一口价',
+            showBestPriceTag: false
+          }
         ]
-      },
-      statusIconMap: {
-        unread: '•',
-        notified: '✓',
-        read_pending: '👁',
-        quoted: '✓'
       },
       statusTextMap: {
         unread: '未读',
         read_pending: '已读未报价',
         quoted: '已报价'
+      },
+      statusHintMap: {
+        unread: '等待向导查看推送',
+        read_pending: '已读单，尚未提交报价',
+        quoted: '已报价，可在下方比选成交'
       }
+    }
+  },
+  computed: {
+    /** 由 guides 推导统计，与列表人数、状态严格一致 */
+    priorityQuoteStats() {
+      const list = this.priorityQuote.guides
+      const n = list.length
+      const unread = list.filter(g => g.status === 'unread').length
+      return {
+        notified: n,
+        read: n - unread,
+        quoting: list.filter(g => g.status === 'quoted').length
+      }
+    },
+    /** 带向导列表的hover统计 */
+    priorityQuoteStatsHover() {
+      const list = this.priorityQuote.guides
+      const unreadGuides = list.filter(g => g.status === 'unread')
+      const readGuides = list.filter(g => g.status === 'read_pending')
+      const quotedGuides = list.filter(g => g.status === 'quoted')
+      return {
+        notified: {
+          label: '已推送',
+          value: list.length,
+          guides: list
+        },
+        read: {
+          label: '已读',
+          value: readGuides.length + quotedGuides.length,
+          guides: [...readGuides, ...quotedGuides]
+        },
+        quoting: {
+          label: '已报价',
+          value: quotedGuides.length,
+          guides: quotedGuides
+        }
+      }
+    },
+    /** 已出价、可选择的向导（与进展区「已报价」为同一批人） */
+    quotedGuidesForSelection() {
+      return this.priorityQuote.guides.filter(g => g.status === 'quoted')
     }
   },
   mounted() {
@@ -405,32 +617,41 @@ export default {
       this.showCancelConfirm = true
     }
   },
-  computed: {
-    countdownText() {
-      const minutes = String(Math.floor(this.priorityQuote.remainingSeconds / 60)).padStart(2, '0')
-      const seconds = String(this.priorityQuote.remainingSeconds % 60).padStart(2, '0')
-      return `${minutes}:${seconds}`
-    },
-    priorityProgress() {
-      const notified = this.priorityQuote.stats.notified
-      const read = this.priorityQuote.stats.read
-      if (!notified) {
-        return 0
-      }
-      return Math.min(100, Math.round((read / notified) * 100))
-    },
-    groupedPriorityGuides() {
-      const statusOrder = ['unread', 'read_pending', 'quoted']
-      return statusOrder.map(status => ({
-        status,
-        label: this.statusTextMap[status],
-        guides: this.priorityQuote.guides.filter(guide => guide.status === status)
-      }))
-    }
-  },
   methods: {
     closeCancelConfirm() {
       this.showCancelConfirm = false
+    },
+    /** 向导报价（元）转成分，用于税/费计算 */
+    guideQuoteCents(g) {
+      return Math.round(Number(g.quoteYuan) * 100)
+    },
+    /** 开票税/费：底价的 2%，按分向下取整（与预订页一致）；未勾选开票时为 0 */
+    guideTaxFeeCents(g) {
+      if (!this.bookingNeedInvoice) {
+        return 0
+      }
+      const bp = 200
+      return Math.floor((this.guideQuoteCents(g) * bp) / 10000)
+    },
+    formatYuanFromCents(cents) {
+      const n = Number(cents) / 100
+      const hasFrac = Math.abs(n % 1) > 1e-9
+      const formatted = hasFrac ? n.toFixed(2) : String(Math.round(n))
+      const [intPart, frac] = formatted.split('.')
+      const sep = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+      return `¥${frac ? `${sep}.${frac}` : sep}`
+    },
+    formatGuideQuoteYuan(g) {
+      return this.formatYuanFromCents(this.guideQuoteCents(g))
+    },
+    formatGuideTaxFeeYuan(g) {
+      return this.formatYuanFromCents(this.guideTaxFeeCents(g))
+    },
+    guideTotalTaxCents(g) {
+      return this.guideQuoteCents(g) + this.guideTaxFeeCents(g)
+    },
+    formatGuideTotalWithTax(g) {
+      return this.formatYuanFromCents(this.guideTotalTaxCents(g))
     }
   }
 }
@@ -628,7 +849,8 @@ export default {
 
 /* 面包屑 */
 .breadcrumb {
-  max-width: 1200px;
+  width: 100%;
+  max-width: 1920px;
   margin: 0 auto;
   padding: 0 40px 16px;
   font-size: 14px;
@@ -651,7 +873,8 @@ export default {
 
 /* 主内容区 */
 .main-content {
-  max-width: 1200px;
+  width: 100%;
+  max-width: 1920px;
   margin: 0 auto;
   padding: 0 40px 40px;
   display: flex;
@@ -845,206 +1068,163 @@ export default {
   color: #d48806;
 }
 
-/* 4.2 常用向导优先报价状态 */
-.priority-quote-card {
-  border: 1px solid #e8e8e8;
-}
-
-.priority-quote-card.inline {
+/* 常用向导报价进展（hover状态展示对应向导） */
+.pq-panel {
   margin: 16px 0 0;
-  padding: 14px 16px;
+  padding: 14px 16px 14px;
   border-radius: 8px;
+  border: 1px solid #f0f0f0;
   background: #fafafa;
 }
 
-.priority-quote-header {
+.pq-panel-head {
   display: flex;
-  align-items: center;
-  margin-bottom: 10px;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
 }
 
-.priority-quote-header .card-title {
-  margin-bottom: 0;
+.pq-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: #333;
 }
 
-.countdown-badge {
-  background-color: #fff1f0;
-  color: #cf1322;
-  border: 1px solid #ffa39e;
-  border-radius: 999px;
-  padding: 4px 12px;
+.pq-update {
   font-size: 12px;
+  color: #bfbfbf;
+  flex-shrink: 0;
 }
 
-.priority-stats {
+.pq-stats-hover {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  margin-bottom: 16px;
+  gap: 8px;
 }
 
-.priority-inline-stats {
+.pq-stat-hover {
+  position: relative;
+  text-align: center;
+  padding: 8px 6px;
+  border-radius: 6px;
+  background: #fff;
+  border: 1px solid #eee;
+  cursor: default;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.pq-stat-hover:hover,
+.pq-stat-hover--hovered {
+  border-color: #d3adf7;
+  background: #f9f6ff;
+}
+
+.pq-stat-hover--notified:hover {
+  border-color: #722ed1;
+}
+
+.pq-stat-hover--read:hover {
+  border-color: #1677ff;
+}
+
+.pq-stat-hover--quoting:hover {
+  border-color: #52c41a;
+}
+
+.pq-stat-num {
+  display: block;
+  font-size: 17px;
+  font-weight: 600;
+  color: #333;
+  line-height: 1.2;
+}
+
+.pq-stat-label {
+  font-size: 12px;
+  color: #8c8c8c;
+  margin-top: 2px;
+  display: block;
+}
+
+/* hover弹出的向导列表 */
+.pq-stat-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  min-width: 160px;
+  background: #fff;
+  border: 1px solid #e8e8e8;
+  border-radius: 10px;
+  padding: 10px 12px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.1);
+  text-align: left;
+}
+
+.pq-stat-popover::before {
+  content: '';
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  transform: translateX(-50%) rotate(45deg);
+  width: 12px;
+  height: 12px;
+  background: #fff;
+  border-left: 1px solid #e8e8e8;
+  border-top: 1px solid #e8e8e8;
+}
+
+.pq-stat-popover-row {
   display: flex;
   align-items: center;
   gap: 8px;
-  flex-wrap: wrap;
-  padding: 10px 12px;
-  border: 1px solid #f0f0f0;
-  background: #fafafa;
-  border-radius: 8px;
-  margin-bottom: 12px;
+  padding: 6px 0;
 }
 
-.inline-stat {
-  font-size: 12px;
-  color: #666;
+.pq-stat-popover-row + .pq-stat-popover-row {
+  border-top: 1px solid #f5f5f5;
 }
 
-.inline-stat strong {
-  color: #333;
-  font-size: 14px;
-  margin-left: 2px;
+.pq-guide-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
 }
 
-.inline-dot {
-  color: #d9d9d9;
-  font-size: 12px;
-}
-
-.priority-stat-item {
-  background-color: #fafafa;
-  border: 1px solid #f0f0f0;
-  border-radius: 6px;
-  padding: 10px 12px;
+.pq-guide-avatar--text {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.priority-stat-label {
-  color: #8c8c8c;
+  align-items: center;
+  justify-content: center;
+  background: #f0f0f0;
+  color: #666;
   font-size: 12px;
-}
-
-.priority-stat-value {
-  color: #333;
-  font-size: 18px;
   font-weight: 600;
 }
 
-.priority-progress {
-  margin-bottom: 14px;
-}
-
-.priority-progress-title {
-  color: #666;
+.pq-guide-name {
   font-size: 13px;
-  margin-bottom: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.priority-progress-track {
-  height: 8px;
-  background-color: #f0f0f0;
-  border-radius: 999px;
-  overflow: hidden;
-}
-
-.priority-progress-fill {
-  height: 100%;
-  background: linear-gradient(90deg, #722ed1 0%, #9254de 100%);
-  transition: width 0.3s ease;
-}
-
-.priority-progress-text {
-  font-size: 12px;
-  color: #8c8c8c;
-}
-
-.priority-guide-list {
-  border-top: 1px solid #f0f0f0;
-  padding-top: 10px;
-}
-
-.priority-guide-summary-line {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: nowrap;
-  white-space: nowrap;
-  overflow: hidden;
-}
-
-.summary-segment {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
+  font-weight: 500;
   color: #333;
 }
 
-.summary-segment:not(:last-child)::after {
-  content: '；';
-  color: #bfbfbf;
-  margin-left: 2px;
+/* 过渡动画 */
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.15s ease, transform 0.15s ease;
 }
 
-.summary-names {
-  color: #333;
-}
-
-.priority-guide-list.simple {
-  border-top: none;
-  padding-top: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  flex: 1;
-}
-
-.priority-guide-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 13px;
-  color: #333;
-  padding: 8px 0;
-}
-
-.priority-guide-list.simple .priority-guide-item {
-  padding: 6px 10px;
-  border: 1px solid #f0f0f0;
-  border-radius: 999px;
-  background: #fafafa;
-  gap: 8px;
-}
-
-.priority-guide-status {
-  font-size: 12px;
-  padding: 2px 8px;
-  border-radius: 999px;
-}
-
-.priority-guide-status.simple {
-  min-width: 56px;
-  text-align: center;
-}
-
-.priority-guide-status.status-read_pending {
-  color: #1677ff;
-  background-color: #e6f4ff;
-}
-
-.priority-guide-status.status-unread {
-  color: #8c8c8c;
-  background-color: #f5f5f5;
-}
-
-.priority-guide-status.status-quoted {
-  color: #389e0d;
-  background-color: #f6ffed;
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+  transform: translateX(-50%) translateY(-4px);
 }
 
 /* 响应状态卡片 */
@@ -1090,138 +1270,462 @@ export default {
   margin-bottom: 16px;
 }
 
-.guide-options {
-  display: flex;
-  gap: 16px;
-}
-
-.guide-option {
-  flex: 1;
-  border: 1px solid #e8e8e8;
+.avail-guides-empty {
+  padding: 12px 14px;
+  border: 1px dashed #d9d9d9;
   border-radius: 8px;
-  padding: 16px;
-  transition: all 0.3s;
-}
-
-.guide-option:hover {
-  border-color: #722ed1;
-  box-shadow: 0 4px 12px rgba(114, 46, 209, 0.1);
-}
-
-.guide-profile {
-  display: flex;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
-.guide-avatar {
-  width: 60px;
-  height: 60px;
-  border-radius: 50%;
-  object-fit: cover;
-}
-
-.guide-info {
-  flex: 1;
-}
-
-.guide-name {
-  font-size: 16px;
-  font-weight: 600;
-  color: #333;
-  margin-bottom: 4px;
-}
-
-.guide-tag {
-  display: inline-block;
-  padding: 2px 6px;
-  background-color: #722ed1;
-  color: #fff;
-  border-radius: 4px;
-  font-size: 11px;
-  margin-left: 4px;
-}
-
-.guide-tag.super {
-  background-color: #faad14;
-}
-
-.guide-tags {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 4px;
-}
-
-.tag {
-  font-size: 12px;
+  background: #fafafa;
+  font-size: 13px;
+  line-height: 1.55;
   color: #666;
 }
 
-.guide-car {
+/* 可选向导卡片：一行两个 + 左右分栏 + 悬停费用气泡 */
+.guide-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.guide-card {
   display: flex;
+  gap: 18px;
+  align-items: stretch;
+  min-width: 0;
+  padding: 18px 20px;
+  background: #fff;
+  border: 1px solid #eaeaea;
+  border-radius: 16px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.guide-card:hover {
+  border-color: #d3adf7;
+  box-shadow: 0 8px 28px rgba(114, 46, 209, 0.12);
+}
+
+.guide-card__photo {
+  flex: 0 0 29%;
+  min-width: 120px;
+  max-width: 220px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #f5f5f5;
+  align-self: stretch;
+}
+
+.guide-card__photo-img {
+  width: 100%;
+  height: 100%;
+  min-height: 200px;
+  object-fit: cover;
+  display: block;
+}
+
+.guide-card__main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.guide-card__row-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.guide-card__col-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.guide-card__name-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.guide-card__name {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+.guide-card__lvl {
+  display: inline-flex;
   align-items: center;
   gap: 4px;
+  padding: 2px 10px 2px 8px;
+  border-radius: 999px;
   font-size: 12px;
-  color: #999;
+  font-weight: 600;
+  color: #722ed1;
+  background: #f4f0ff;
+  border: 1px solid #d3adf7;
 }
 
-.guide-price {
-  text-align: center;
-  padding: 12px 0;
-  border-top: 1px dashed #e8e8e8;
-  border-bottom: 1px dashed #e8e8e8;
+.guide-card__lvl--gold {
+  color: #ad6800;
+  background: #fffbe6;
+  border-color: #ffe58f;
+}
+
+.guide-card__lvl-diamond {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+}
+
+.guide-card__stats {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
   margin-bottom: 12px;
 }
 
-.price-row {
-  display: flex;
+.guide-card__rating {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  margin-bottom: 4px;
-}
-
-.price-label {
-  font-size: 13px;
-  color: #666;
-}
-
-.price-value {
-  font-size: 20px;
-  font-weight: 600;
-  color: #ff4d4f;
-}
-
-.price-detail {
+  min-width: 36px;
+  padding: 4px 6px;
+  border-radius: 6px;
   font-size: 12px;
-  color: #999;
-}
-
-.guide-actions {
-  display: flex;
-  gap: 8px;
-}
-
-.btn-text {
-  flex: 1;
-  padding: 8px;
-  border: 1px solid #d9d9d9;
-  border-radius: 4px;
-  background: #fff;
-  font-size: 13px;
-  color: #666;
-  cursor: pointer;
-}
-
-.btn-primary {
-  flex: 1;
-  padding: 8px;
-  border: 1px solid #722ed1;
-  border-radius: 4px;
-  background: #722ed1;
-  font-size: 13px;
+  font-weight: 600;
   color: #fff;
+  background: linear-gradient(135deg, #597ef7 0%, #722ed1 100%);
+}
+
+.guide-card__review-line {
+  font-size: 13px;
+  color: #8c8c8c;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 3px;
+  cursor: default;
+}
+
+.guide-card__vehicle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.guide-card__veh-label {
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #fff;
+  background: #595959;
+}
+
+.guide-card__veh-text {
+  font-size: 14px;
+  color: #262626;
+  font-weight: 500;
+}
+
+.guide-card__thumb-wrap {
+  position: relative;
+  flex-shrink: 0;
+  width: 76px;
+  height: 76px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid #f0f0f0;
+  background: #fafafa;
+}
+
+.guide-card__thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.guide-card__thumb-more {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.58);
+}
+
+.guide-card__row-bottom {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.guide-card__price-wrap {
+  flex: 1;
+  min-width: 160px;
+}
+
+.guide-card__price-cluster {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.guide-card__tag-best {
+  font-size: 13px;
+  font-weight: 600;
+  color: #52c41a;
+}
+
+.guide-card__price-main {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.guide-card__price-prefix {
+  font-size: 13px;
+  color: #8c8c8c;
+}
+
+.guide-card__price-num {
+  font-size: 28px;
+  font-weight: 700;
+  color: #1677ff;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.guide-card__price-sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.guide-card__price-sub-text {
+  font-size: 12px;
+  color: #8c8c8c;
+}
+
+.guide-card__fee-hit {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  /* 向左扩一点透明命中区，减少移入气泡时闪断 */
+  padding: 6px 0 6px 8px;
+  margin: -6px 0 -6px -8px;
+}
+
+.guide-card__fee-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #bfbfbf;
+  cursor: help;
+  transition:
+    color 0.15s ease,
+    background 0.15s ease;
+}
+
+.guide-card__fee-icon:hover,
+.guide-card__fee-hit:hover .guide-card__fee-icon {
+  color: #1677ff;
+  background: #e6f4ff;
+}
+
+.guide-card__fee-popover {
+  position: absolute;
+  left: auto;
+  right: 100%;
+  margin-right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 30;
+  width: min(268px, 72vw);
+  pointer-events: auto;
+  filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.12));
+}
+
+.guide-card__fee-pop-inner {
+  position: relative;
+  background: #fff;
+  border: 1px solid #f0f0f0;
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+
+.guide-card__fee-pop-inner::after {
+  content: '';
+  position: absolute;
+  right: -7px;
+  top: 50%;
+  transform: translateY(-50%) rotate(45deg);
+  width: 12px;
+  height: 12px;
+  background: #fff;
+  border-right: 1px solid #f0f0f0;
+  border-top: 1px solid #f0f0f0;
+}
+
+.guide-card__fee-pop-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin-bottom: 12px;
+}
+
+.guide-card__fee-pop-sum {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 12px;
+}
+
+.guide-card__fee-pop-sum-label {
+  font-size: 13px;
+  color: #8c8c8c;
+}
+
+.guide-card__fee-pop-sum-val {
+  font-size: 22px;
+  font-weight: 700;
+  color: #262626;
+}
+
+.guide-card__fee-pop-note {
+  margin: 0 0 12px;
+  font-size: 11px;
+  line-height: 1.55;
+  color: #8c8c8c;
+}
+
+.guide-card__fee-pop-note strong {
+  font-weight: 600;
+  color: #595959;
+}
+
+.guide-card__fee-pop-box {
+  background: #f5f5f5;
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.guide-card__fee-pop-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  color: #8c8c8c;
+}
+
+.guide-card__fee-pop-row + .guide-card__fee-pop-row {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #eaeaea;
+}
+
+.guide-card__actions {
+  display: flex;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.guide-card__btn-contact {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid #d9d9d9;
+  background: #fff;
+  font-size: 14px;
+  color: #595959;
   cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.guide-card__btn-contact:hover {
+  border-color: #722ed1;
+  color: #722ed1;
+}
+
+.guide-card__btn-ico {
+  width: 16px;
+  height: 16px;
+}
+
+.guide-card__btn-select {
+  padding: 8px 20px;
+  border-radius: 8px;
+  border: 1px solid #91caff;
+  background: linear-gradient(180deg, #f5fbff 0%, #eef7ff 100%);
+  font-size: 14px;
+  font-weight: 600;
+  color: #1677ff;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.guide-card__btn-select:hover {
+  border-color: #1677ff;
+  background: #e6f4ff;
+}
+
+@media (max-width: 780px) {
+  .guide-options {
+    grid-template-columns: 1fr;
+  }
+
+  .guide-card {
+    flex-direction: column;
+  }
+
+  .guide-card__photo {
+    flex: none;
+    max-width: none;
+    width: 100%;
+    max-height: 280px;
+  }
+
+  .guide-card__fee-popover {
+    right: auto;
+    left: 0;
+    top: calc(100% + 10px);
+    transform: none;
+  }
+
+  .guide-card__fee-pop-inner::after {
+    display: none;
+  }
 }
 
 /* 行程信息卡片 */
@@ -1468,6 +1972,16 @@ export default {
 
 .fee-item:not(:last-child) {
   border-bottom: 1px solid #f0f0f0;
+}
+
+.fee-item--action:focus-visible {
+  outline: 2px solid #722ed1;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.fee-item--action:active {
+  opacity: 0.85;
 }
 
 .qrcode-card {

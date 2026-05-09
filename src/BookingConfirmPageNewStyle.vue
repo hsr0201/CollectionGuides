@@ -151,6 +151,15 @@
             ></textarea>
           </div>
         </div>
+
+        <div class="card">
+          <h3 class="card-title">开票服务费</h3>
+          <p class="card-subtitle">按预估金额的 2% 计开票服务费，金额向下取整到分；取消勾选则不计入合计。</p>
+          <label class="checkbox-label">
+            <input v-model="needInvoice" type="checkbox" class="checkbox" />
+            <span class="checkbox-text">需要开具发票（含开票服务费）</span>
+          </label>
+        </div>
       </div>
 
       <!-- 右侧内容 -->
@@ -161,28 +170,28 @@
           <div class="price-list">
             <div class="price-item">
               <span class="price-label">预估费用总额</span>
-              <span class="price-value">{{ estimateTotalDisplay }}</span>
+              <span class="price-value">{{ estimateBaseDisplay }}</span>
             </div>
             <div class="price-divider"></div>
             <div class="price-item">
               <span class="price-label">预估用车金额</span>
-              <span class="price-value">{{ estimateTotalDisplay }}</span>
+              <span class="price-value">{{ estimateBaseDisplay }}</span>
             </div>
             <div class="price-sub-item">
               <div class="sub-item-detail">
                 <span class="sub-name">舒适7座</span>
-                <span class="sub-price">预估 {{ estimateTotalDisplay }}</span>
+                <span class="sub-price">预估 {{ estimateBaseDisplay }}</span>
               </div>
               <div class="sub-item-date">04/30-05/02 | 含保险 · 中文司机</div>
             </div>
             <div class="price-item">
-              <span class="price-label">税/费</span>
-              <span class="price-value">0元</span>
+              <span class="price-label">开票服务费</span>
+              <span class="price-value">{{ estimateInvoiceServiceFeeDisplay }}</span>
             </div>
             <div class="price-divider"></div>
             <div class="price-item total">
               <span class="price-label">合计</span>
-              <span class="price-value total-price">{{ estimateTotalDisplay }}</span>
+              <span class="price-value total-price">{{ estimateGrandTotalDisplay }}</span>
             </div>
           </div>
         </div>
@@ -191,6 +200,9 @@
         <div class="card priority-booking-card">
           <div class="priority-header">
             <h3 class="card-title">发单</h3>
+          </div>
+          <div class="guide-block-label-row">
+            <p class="guide-block-label">常用向导优先报价</p>
             <div
               class="help-popover"
               @mouseenter="showGuideHelp = true"
@@ -199,29 +211,46 @@
               <button
                 class="help-btn"
                 type="button"
+                aria-label="查看说明"
+                title="查看说明"
                 @focus="showGuideHelp = true"
                 @blur="showGuideHelp = false"
                 aria-haspopup="true"
                 :aria-expanded="showGuideHelp ? 'true' : 'false'"
               >
-                查看说明
+                <!-- 信息说明入口（仅用图标，文案交给 aria-label / title） -->
+                <svg class="help-btn-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path
+                    fill="currentColor"
+                    d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"
+                  />
+                </svg>
               </button>
               <div v-if="showGuideHelp" class="help-popover-panel" role="tooltip">
                 <div class="help-popover-title">常用向导优先报价</div>
-                <div class="help-popover-text">
-                  先在<strong>常用向导库</strong>建好名单，再在此处勾选要向导<strong>优先看到本单</strong>。预付发单后，平台会在<strong>等待期</strong>内先通知所选向导；接单、报价均由向导自定，平台只撮合、<strong>不保证</strong>对方必须接单或报价。
-                </div>
-                <ul class="help-popover-list">
-                  <li>若等待期内没有满意报价或未成交，本单会继续按规则开放给其他符合条件的服务方（含系统派单等，以当期规则为准）。</li>
-                  <li>可选人数与操作以页面提示为准；点「去选择向导」在弹窗里勾选或修改。</li>
-                </ul>
+                <p class="help-popover-text">
+                  平台将优先向您的常用向导推送订单，并提供 20 分钟专属报价窗口；在此期间，订单暂不对外公开，等待常用向导响应。
+                </p>
+                <p class="help-popover-text help-popover-text--last">
+                  20 分钟后若未收到常用向导的有效报价，订单将自动同步推送至平台其他向导，确保您的订单能正常获取报价，不影响整体时效。
+                </p>
               </div>
             </div>
           </div>
-          <p class="guide-block-label">常用向导优先报价</p>
-          <p class="guide-block-hint">以下向导可优先报价，点击“去选择向导”进行勾选</p>
+          <p class="guide-block-hint">
+            {{
+              hasSelectableGuides
+                ? '以下向导可优先报价，点击「去选择向导」进行勾选。'
+                : '暂无向导可勾选（库为空或不接本单）。不影响预付发单。'
+            }}
+          </p>
 
-          <button class="guide-preview" type="button" @click="openSelectModal">
+          <button
+            v-if="hasSelectableGuides"
+            class="guide-preview"
+            type="button"
+            @click="openSelectModal"
+          >
             <div class="guide-preview-list">
               <div class="guide-preview-item" v-for="guide in previewGuides" :key="guide.id">
                 <img :src="guide.avatar" :alt="`${guide.name}头像`" class="guide-preview-avatar" />
@@ -254,12 +283,16 @@
               <label class="checkbox-label">
                 <input type="checkbox" class="checkbox" :checked="isAgreementChecked" />
                 <span class="checkbox-text">
-                  我已阅读并同意 <a href="#">《退改规则说明》</a> 和 <a href="#">《费用包含说明》</a>
+                  我已阅读并同意
+                  <button type="button" class="agreement-doc-link" @click.stop.prevent="showRefundDrawer = true">
+                    《退改规则说明》
+                  </button>
+                  和 <a href="#" class="agreement-doc-link agreement-doc-link--a" @click.prevent>《费用包含说明》</a>
                 </span>
               </label>
             </div>
             <button class="submit-btn" :disabled="isSubmitDisabled" type="button">
-              预付发单<span class="submit-btn-amount">{{ estimateTotalDisplay }}</span>
+              预付发单<span class="submit-btn-amount">{{ estimateGrandTotalDisplay }}</span>
             </button>
             <div v-if="isDebugState('form-invalid')" class="debug-msg error">表单校验失败：请先补全必填字段（调试态）</div>
             <div v-if="isDebugState('form-valid')" class="debug-msg success">表单校验通过（调试态）</div>
@@ -278,41 +311,43 @@
 
     <!-- 选择向导弹窗 -->
     <div v-if="showSelectGuides" class="help-modal" @click.self="closeSelectModal">
-      <div class="help-modal-content">
+      <div class="help-modal-content help-modal-content--select-guide">
         <div class="help-modal-header">
           <h3 class="help-modal-title">选择常用向导（共 {{ availableGuides.length }} 个）</h3>
           <button class="help-modal-close" @click="closeSelectModal">×</button>
         </div>
-        <div class="help-modal-body">
+        <div class="help-modal-body help-modal-body--select-guide">
           <div class="modal-actions">
             <button class="select-all-btn" @click="selectAllGuides">全选</button>
             <button class="clear-all-btn" @click="clearAllGuides">清空</button>
           </div>
 
-          <div class="modal-guide-list">
-            <label
-              v-for="guide in availableGuides"
-              :key="guide.id"
-              class="guide-select-item"
-              :class="{
-                selected: selectedGuideIds.includes(guide.id),
-                disabled: isAtMaxSelected && !selectedGuideIds.includes(guide.id)
-              }"
-            >
-              <input
-                type="checkbox"
-                :value="guide.id"
-                v-model="selectedGuideIds"
-                class="guide-checkbox"
-                :disabled="isAtMaxSelected && !selectedGuideIds.includes(guide.id)"
-              />
-              <img :src="guide.avatar" :alt="guide.name" class="guide-mini-avatar" />
-              <div class="guide-mini-info">
-                <span class="guide-mini-name">{{ guide.name }}</span>
-                <span class="guide-mini-tag" :class="'V' + guide.level">V{{ guide.level }}</span>
-              </div>
-              <span class="guide-select-status">{{ guide.online ? '🟢' : '⚫' }}</span>
-            </label>
+          <div class="modal-guide-scroll">
+            <div class="modal-guide-list">
+              <label
+                v-for="guide in availableGuides"
+                :key="guide.id"
+                class="guide-select-item"
+                :class="{
+                  selected: selectedGuideIds.includes(guide.id),
+                  disabled: isAtMaxSelected && !selectedGuideIds.includes(guide.id)
+                }"
+              >
+                <input
+                  type="checkbox"
+                  :value="guide.id"
+                  v-model="selectedGuideIds"
+                  class="guide-checkbox"
+                  :disabled="isAtMaxSelected && !selectedGuideIds.includes(guide.id)"
+                />
+                <img :src="guide.avatar" :alt="guide.name" class="guide-mini-avatar" />
+                <div class="guide-mini-info">
+                  <span class="guide-mini-name">{{ guide.name }}</span>
+                  <span class="guide-mini-tag" :class="'V' + guide.level">V{{ guide.level }}</span>
+                </div>
+                <span class="guide-select-status">{{ guide.online ? '🟢' : '⚫' }}</span>
+              </label>
+            </div>
           </div>
 
           <div class="modal-footer">
@@ -326,13 +361,20 @@
       </div>
     </div>
 
+    <RefundRulesDrawer v-model="showRefundDrawer" />
+
     <!-- 查看说明：改为悬浮提示，不再使用弹窗 -->
   </div>
 </template>
 
 <script>
+import RefundRulesDrawer from './RefundRulesDrawer.vue'
+
 export default {
   name: 'BookingConfirmPageNewStyle',
+  components: {
+    RefundRulesDrawer
+  },
   props: {
     debugScreenshot: {
       type: Boolean,
@@ -345,9 +387,13 @@ export default {
   },
   data() {
     return {
-      // 与本页费用明细一致的预估合计，用于预付按钮旁的金额展示（演示占位）
-      estimateTotalDisplay: '¥4576',
+      // 含税前预估底价（演示占位，单位：元）
+      estimateBaseAmountYuan: 4576,
+      // 开票服务费费率（小数，如 0.02 表示 2%，金额按分向下取整）
+      invoiceTaxRate: 0.02,
+      needInvoice: true,
       showGuideHelp: false,
+      showRefundDrawer: false,
       showSelectGuides: false,
       maxSelectable: 6,
       availableGuides: [
@@ -368,6 +414,35 @@ export default {
     }
   },
   computed: {
+    estimateBaseAmountCents() {
+      return Math.round(Number(this.estimateBaseAmountYuan) * 100)
+    },
+    /** 开票服务费（分）：费率 × 底价分，向下取整，避免浮点用万分比整数计算 */
+    invoiceServiceFeeAmountCents() {
+      if (!this.needInvoice) {
+        return 0
+      }
+      const bp = Math.round(this.invoiceTaxRate * 10000)
+      return Math.floor((this.estimateBaseAmountCents * bp) / 10000)
+    },
+    estimateGrandTotalCents() {
+      return this.estimateBaseAmountCents + this.invoiceServiceFeeAmountCents
+    },
+    estimateBaseDisplay() {
+      return this.formatYuanDisplay(this.estimateBaseAmountYuan)
+    },
+    estimateInvoiceServiceFeeDisplay() {
+      if (!this.needInvoice) {
+        return '¥0'
+      }
+      return this.formatYuanFromCents(this.invoiceServiceFeeAmountCents)
+    },
+    estimateGrandTotalDisplay() {
+      return this.formatYuanFromCents(this.estimateGrandTotalCents)
+    },
+    hasSelectableGuides() {
+      return this.availableGuides.length > 0
+    },
     isAtMaxSelected() {
       return this.selectedGuideIds.length >= this.maxSelectable
     },
@@ -388,7 +463,10 @@ export default {
     }
   },
   mounted() {
-    if (this.debugScreenshot && this.isDebugState('modal-open')) {
+    if (this.debugScreenshot && this.isDebugState('guides-empty')) {
+      this.availableGuides = []
+    }
+    if (this.debugScreenshot && this.isDebugState('modal-open') && this.availableGuides.length > 0) {
       this.showSelectGuides = true
     }
     if (this.debugScreenshot && this.isDebugState('popover-open')) {
@@ -399,10 +477,30 @@ export default {
     }
   },
   methods: {
+    formatYuanFromCents(cents) {
+      const n = Number(cents) / 100
+      return this.formatYuanDisplay(n)
+    },
+    /** 格式化为中文金额展示（如 ¥4,576 或 ¥4,667.52） */
+    formatYuanDisplay(amountYuan) {
+      const num = Number(amountYuan)
+      if (!Number.isFinite(num)) {
+        return '¥0'
+      }
+      const hasFraction = Math.abs(num % 1) > 1e-9
+      const formatted = hasFraction ? num.toFixed(2) : String(Math.round(num))
+      const [intPart, frac] = formatted.split('.')
+      const withSep = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+      const body = frac ? `${withSep}.${frac}` : withSep
+      return `¥${body}`
+    },
     isDebugState(state) {
       return this.debugScreenshot && this.debugStates.includes(state)
     },
     openSelectModal() {
+      if (!this.hasSelectableGuides) {
+        return
+      }
       this.showSelectGuides = true
     },
     closeSelectModal() {
@@ -610,7 +708,8 @@ export default {
 
 /* 返回链接 */
 .back-link {
-  max-width: 1200px;
+  width: 100%;
+  max-width: 1920px;
   margin: 0 auto;
   padding: 0 40px 16px;
 }
@@ -623,7 +722,8 @@ export default {
 
 /* 主内容区 */
 .main-content {
-  max-width: 1200px;
+  width: 100%;
+  max-width: 1920px;
   margin: 0 auto;
   padding: 0 40px 40px;
   display: flex;
@@ -941,12 +1041,23 @@ export default {
   border: 1px solid #e8e8e8;
 }
 
+/* 标题与说明图标同一行，图标紧跟标题不贴右 */
+.guide-block-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  margin-top: 4px;
+  margin-bottom: 4px;
+}
+
 .guide-block-label {
   font-size: 13px;
   font-weight: 600;
   color: #333;
-  margin-top: 10px;
-  margin-bottom: 4px;
+  margin: 0;
+  line-height: 1.4;
 }
 
 .guide-block-hint {
@@ -963,10 +1074,6 @@ export default {
 }
 
 .priority-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
   margin-bottom: 8px;
 }
 
@@ -975,25 +1082,41 @@ export default {
 }
 
 .help-btn {
-  padding: 4px 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
   border: 1px solid #d9d9d9;
-  border-radius: 4px;
+  border-radius: 50%;
   background: #fff;
-  color: #666;
-  font-size: 12px;
+  color: #8c8c8c;
   cursor: pointer;
-  transition: all 0.3s;
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease,
+    background 0.2s ease;
 }
 
 .help-btn:hover {
   border-color: #722ed1;
   color: #722ed1;
+  background: #f9f0ff;
+}
+
+.help-btn-icon {
+  width: 15px;
+  height: 15px;
+  display: block;
+  flex-shrink: 0;
 }
 
 .help-popover {
   position: relative;
   display: inline-flex;
   align-items: center;
+  flex-shrink: 0;
 }
 
 .help-popover-panel {
@@ -1033,18 +1156,11 @@ export default {
   font-size: 12px;
   color: #666;
   line-height: 1.6;
-  margin-bottom: 8px;
+  margin: 0 0 10px;
 }
 
-.help-popover-list {
-  padding-left: 18px;
-  font-size: 12px;
-  color: #666;
-  line-height: 1.6;
-}
-
-.help-popover-list li {
-  margin-bottom: 4px;
+.help-popover-text--last {
+  margin-bottom: 0;
 }
 
 .guide-preview {
@@ -1215,6 +1331,24 @@ export default {
   text-decoration: none;
 }
 
+.checkbox-text .agreement-doc-link--a {
+  text-decoration: underline;
+}
+
+.agreement-doc-link {
+  color: #1890ff;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+button.agreement-doc-link {
+  border: none;
+  background: none;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+}
+
 /* 提交按钮 */
 .submit-btn {
   width: 100%;
@@ -1312,7 +1446,14 @@ export default {
   background: #fff;
   border-radius: 12px;
   padding: 24px;
-  overflow-y: auto;
+}
+
+/* 选向导弹窗：仅中间列表滚动，顶栏与底部固定 */
+.help-modal-content--select-guide {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .help-modal-header {
@@ -1320,6 +1461,7 @@ export default {
   justify-content: space-between;
   align-items: center;
   margin-bottom: 16px;
+  flex-shrink: 0;
 }
 
 .help-modal-title {
@@ -1347,10 +1489,37 @@ export default {
   line-height: 1.8;
 }
 
+.help-modal-body--select-guide {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
 .modal-actions {
   display: flex;
   gap: 8px;
   margin-bottom: 12px;
+  flex-shrink: 0;
+}
+
+.modal-guide-scroll {
+  flex: 1;
+  min-height: 120px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 4px;
+  margin-right: -4px;
+}
+
+.modal-guide-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.modal-guide-scroll::-webkit-scrollbar-thumb {
+  background: #d9d9d9;
+  border-radius: 3px;
 }
 
 .modal-guide-list {
@@ -1438,9 +1607,11 @@ export default {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-top: 14px;
+  flex-shrink: 0;
+  margin-top: 12px;
   padding-top: 14px;
   border-top: 1px solid #f0f0f0;
+  background: #fff;
 }
 
 .modal-footer-left {

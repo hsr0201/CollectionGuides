@@ -34,7 +34,7 @@
         <div class="menu-section">
           <div class="menu-item">
             <span class="menu-icon">⭐</span>
-            <span class="menu-text">我的收藏</span>
+            <span class="menu-text">星标向导</span>
           </div>
           <div class="menu-item active">
             <span class="menu-icon">👥</span>
@@ -114,37 +114,62 @@
           </div>
         </div>
 
-        <!-- 推荐收藏（服务过但未入库） -->
-        <div v-if="recommendedGuides.length" class="recommend-card">
+        <!-- 推荐加入常用库（服务过但未入库；无可用推荐时展示空状态） -->
+        <div v-if="showRecommendSection" class="recommend-card">
           <div class="recommend-header">
-            <div>
-              <h2 class="recommend-title">推荐收藏</h2>
-              <p class="recommend-subtitle">这些向导曾为您服务但尚未加入常用向导库，添加后下次发单可优先邀请报价。</p>
+            <div class="recommend-heading">
+              <h2 class="recommend-title">
+                <span class="recommend-title-icon" aria-hidden="true">✨</span>
+                推荐加入
+              </h2>
+              <p v-if="recommendedGuides.length" class="recommend-subtitle">
+                这些向导曾为您服务但尚未加入常用向导库，添加后下次发单可优先邀请报价。
+              </p>
+              <p v-else class="recommend-subtitle recommend-subtitle--muted">
+                曾为您服务过的向导若未在下方库中，会出现在此处供您一键加入。
+              </p>
             </div>
-            <div class="recommend-meta">
-              <span class="recommend-count">共 {{ servedGuides.length }} 位可推荐</span>
-            </div>
+            <span
+              :class="['recommend-count-pill', { 'recommend-count-pill--zero': recommendableCount === 0 }]"
+            >
+              共 {{ recommendableCount }} 位可推荐
+            </span>
           </div>
 
-          <div class="recommend-list">
+          <div v-if="recommendedGuides.length" class="recommend-list">
             <div v-for="guide in recommendedGuides" :key="guide.name" class="recommend-item">
               <div class="recommend-left">
-                <img :src="guide.avatar" :alt="guide.name" class="recommend-avatar" />
+                <div class="recommend-avatar-wrap">
+                  <img :src="guide.avatar" :alt="guide.name" class="recommend-avatar" />
+                </div>
                 <div class="recommend-info">
                   <div class="recommend-name-row">
                     <span class="recommend-name">{{ guide.name }}</span>
                     <span :class="['guide-level', guide.levelClass]">{{ guide.level }}</span>
-                    <span class="recommend-city">📍{{ guide.city }}</span>
                   </div>
-                  <div class="recommend-desc">
-                    <span class="recommend-times">服务次数：{{ guide.serviceTimes }} 次</span>
+                  <div class="recommend-meta-row">
+                    <span class="recommend-city">📍 {{ guide.city }}</span>
                     <span class="recommend-dot">·</span>
-                    <span class="recommend-last">最近服务：{{ guide.lastService }}</span>
+                    <span class="recommend-times">服务 {{ guide.serviceTimes }} 次</span>
+                    <span class="recommend-dot">·</span>
+                    <span class="recommend-last">最近 {{ guide.lastService }}</span>
                   </div>
                 </div>
               </div>
-              <button class="recommend-add-btn" @click="addToFavorites(guide)">+ 添加到收藏</button>
+              <button type="button" class="recommend-add-btn" @click="addToGuideLibrary(guide)">
+                加入常用库
+              </button>
             </div>
+          </div>
+
+          <div v-else class="recommend-empty" aria-live="polite">
+            <div class="recommend-empty-visual" aria-hidden="true">
+              <span class="recommend-empty-icon">📭</span>
+            </div>
+            <p class="recommend-empty-title">暂无可推荐的向导</p>
+            <p class="recommend-empty-desc">
+              曾为您服务过的向导均已加入常用向导库；若有新的行程服务，符合资格的向导会再次出现在这里。
+            </p>
           </div>
         </div>
 
@@ -267,7 +292,7 @@ export default {
         message: '',
         type: 'success'
       },
-      // 已收藏/已入库向导（示例）
+      // 已在常用向导库中的向导（示例）
       guideList: [
         {
           name: '张三',
@@ -300,7 +325,7 @@ export default {
           online: false
         }
       ],
-      // 服务过该用户的向导（但没入库），用于推荐收藏
+      // 服务过该用户的向导（但未入库），用于推荐加入区块
       servedGuides: [
         {
           name: '刘一',
@@ -356,9 +381,27 @@ export default {
       }
       return this.guideList
     },
+    /** 不在常用库中、可推荐的「曾服务」向导（完整列表，用于统计） */
+    recommendableServedGuides() {
+      const inLibrary = new Set(this.baseGuideList.map(g => g.name))
+      return this.servedGuides.filter(g => !inLibrary.has(g.name))
+    },
+    /** 可推荐人数（与列表一致；截图 debugStates 含 recommend-empty 时强制为 0） */
+    recommendableCount() {
+      if (this.debugScreenshot && this.isDebugState('recommend-empty')) {
+        return 0
+      }
+      return this.recommendableServedGuides.length
+    },
+    /** 有「曾服务」数据时展示推荐区块（含列表或空状态） */
+    showRecommendSection() {
+      return this.servedGuides.length > 0
+    },
     recommendedGuides() {
-      const favorites = new Set(this.baseGuideList.map(g => g.name))
-      return this.servedGuides.filter(g => !favorites.has(g.name)).slice(0, 4)
+      if (this.debugScreenshot && this.isDebugState('recommend-empty')) {
+        return []
+      }
+      return this.recommendableServedGuides.slice(0, 4)
     },
     filteredGuides() {
       let result = [...this.baseGuideList]
@@ -425,7 +468,7 @@ export default {
     goToPage(page) {
       this.currentPage = page
     },
-    addToFavorites(guide) {
+    addToGuideLibrary(guide) {
       const exists = this.guideList.some(g => g.name === guide.name)
       if (exists) {
         this.showToast('该向导已在常用向导库中', 'info')
@@ -841,72 +884,189 @@ export default {
   color: #fff;
 }
 
+/* 推荐加入：强调区块，与下方列表区分 */
 .recommend-card {
-  background: #fff;
+  position: relative;
+  margin-bottom: 20px;
+  padding: 20px 22px 18px;
   border-radius: 12px;
-  padding: 18px 20px;
-  border: 1px solid #f0f0f0;
-  margin-bottom: 16px;
+  border: 1px solid #ede7f6;
+  background: linear-gradient(165deg, #faf8ff 0%, #ffffff 55%);
+  box-shadow: 0 4px 14px rgba(114, 46, 209, 0.06);
+}
+
+.recommend-card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 14px;
+  bottom: 14px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: linear-gradient(180deg, #9254de 0%, #722ed1 100%);
 }
 
 .recommend-header {
   display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
   align-items: flex-start;
-  gap: 16px;
-  margin-bottom: 14px;
+  justify-content: space-between;
+  gap: 12px 16px;
+  margin-bottom: 16px;
+  padding-left: 4px;
+}
+
+.recommend-heading {
+  flex: 1;
+  min-width: min(100%, 320px);
 }
 
 .recommend-title {
-  font-size: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: 17px;
   font-weight: 700;
-  color: #333;
-  margin-bottom: 6px;
+  color: #262626;
+  letter-spacing: 0.02em;
+}
+
+.recommend-title-icon {
+  font-size: 18px;
+  line-height: 1;
+  filter: grayscale(0.1);
 }
 
 .recommend-subtitle {
-  font-size: 12px;
+  margin: 0;
+  max-width: 52em;
+  font-size: 13px;
+  line-height: 1.65;
   color: #8c8c8c;
-  line-height: 1.6;
 }
 
-.recommend-meta {
+.recommend-count-pill {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border-radius: 999px;
   font-size: 12px;
+  font-weight: 600;
+  color: #531dab;
+  background: #f9f0ff;
+  border: 1px solid #efdbff;
+  white-space: nowrap;
+}
+
+.recommend-count-pill--zero {
   color: #8c8c8c;
-  padding-top: 2px;
+  background: #fafafa;
+  border-color: #f0f0f0;
+}
+
+.recommend-subtitle--muted {
+  color: #bfbfbf;
+}
+
+/* 无可推荐向导时的空状态 */
+.recommend-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 28px 20px 8px;
+  margin-top: 4px;
+  border-radius: 10px;
+  border: 1px dashed #e8e0f5;
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.recommend-empty-visual {
+  width: 64px;
+  height: 64px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #f5f0ff 0%, #faf8ff 100%);
+  border: 1px solid #efdbff;
+}
+
+.recommend-empty-icon {
+  font-size: 30px;
+  line-height: 1;
+  opacity: 0.9;
+}
+
+.recommend-empty-title {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #595959;
+}
+
+.recommend-empty-desc {
+  margin: 0;
+  max-width: 30rem;
+  font-size: 13px;
+  line-height: 1.7;
+  color: #8c8c8c;
 }
 
 .recommend-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  display: flex;
+  flex-direction: column;
   gap: 10px;
 }
 
 .recommend-item {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 10px;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
   border: 1px solid #f0f0f0;
-  border-radius: 8px;
-  background: #fafafa;
+  background: #fff;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.recommend-item:hover {
+  border-color: #d3adf7;
+  box-shadow: 0 2px 10px rgba(114, 46, 209, 0.08);
 }
 
 .recommend-left {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   min-width: 0;
   flex: 1;
 }
 
+.recommend-avatar-wrap {
+  flex-shrink: 0;
+  padding: 2px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #d3adf7, #b37feb);
+}
+
 .recommend-avatar {
-  width: 38px;
-  height: 38px;
+  display: block;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   object-fit: cover;
-  flex: 0 0 auto;
+  border: 2px solid #fff;
+}
+
+.recommend-info {
+  min-width: 0;
+  flex: 1;
 }
 
 .recommend-name-row {
@@ -914,50 +1074,87 @@ export default {
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 4px;
+  margin-bottom: 6px;
 }
 
 .recommend-name {
-  font-size: 13px;
-  font-weight: 700;
-  color: #333;
+  font-size: 15px;
+  font-weight: 600;
+  color: #262626;
+}
+
+.recommend-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  font-size: 12px;
+  color: #8c8c8c;
+  line-height: 1.5;
 }
 
 .recommend-city {
-  font-size: 12px;
-  color: #8c8c8c;
-}
-
-.recommend-desc {
-  font-size: 11px;
-  color: #8c8c8c;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  color: #595959;
 }
 
 .recommend-dot {
   color: #d9d9d9;
+  user-select: none;
 }
 
 .recommend-add-btn {
-  padding: 6px 10px;
-  border-radius: 6px;
-  border: 1px solid #722ed1;
-  background: #fff;
-  color: #722ed1;
-  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 18px;
+  border-radius: 8px;
+  border: none;
+  background: linear-gradient(180deg, #9254de 0%, #722ed1 100%);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
+  box-shadow: 0 2px 6px rgba(114, 46, 209, 0.35);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    filter 0.15s ease;
   flex: 0 0 auto;
 }
 
 .recommend-add-btn:hover {
-  background: #722ed1;
-  color: #fff;
+  filter: brightness(1.05);
+  box-shadow: 0 4px 12px rgba(114, 46, 209, 0.4);
+}
+
+.recommend-add-btn:active {
+  transform: translateY(1px);
+}
+
+@media (max-width: 560px) {
+  .recommend-card {
+    padding: 16px 14px 14px;
+  }
+
+  .recommend-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .recommend-count-pill {
+    align-self: flex-start;
+  }
+
+  .recommend-item {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .recommend-add-btn {
+    width: 100%;
+    justify-content: center;
+  }
 }
 
 .guide-list.grid-view {
